@@ -10,7 +10,7 @@ import sharp from 'sharp';
 const PROJECTS_DIR = path.resolve('src/content/projects');
 const OUT_DIR = path.resolve('public/og');
 const DEFAULT_OUT = path.resolve('public/og-default.png');
-const SITE_DOMAIN = 'your-domain.com';
+const SITE_DOMAIN = 'zachqpeterson.dev';
 
 const require = createRequire(import.meta.url);
 
@@ -71,7 +71,7 @@ async function main() {
 
   await renderCard(
     {
-      title: 'Your Name',
+      title: 'Zach Peterson',
       subtitle: 'Software Engineer — C++ Systems, Graphics & Full-Stack Web',
       category: 'Portfolio',
       stack: ['C++20', 'Vulkan 1.3', 'Java / Spring', 'Django', 'Flutter'],
