@@ -4,7 +4,7 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import { satoriAstroOG } from 'satori-astro';
 import { html } from 'satori-html';
 
-const fontData = await readFile('./src/assets/fonts/Inter.ttf');
+const fontData = await readFile('./src/assets/fonts/Inter-Bold.ttf');
 
 export const getStaticPaths = (async () => {
   const projects = await getCollection('projects');
