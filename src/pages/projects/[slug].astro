@@ -1,0 +1,92 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={`${data.title} — Case Study`} description={data.summary}>
+  <a href="/#projects" class="back-link">← Back to Projects</a>
+
+  <header class="case-header">
+    <span class="category-label">{data.category}</span>
+    <h1>{data.title}</h1>
+    <p class="subtitle">{data.subtitle}</p>
+
+    <div class="meta-actions">
+      {data.repoUrl && <a href={data.repoUrl} class="btn btn-primary" target="_blank" rel="noopener">Source Code</a>}
+      {data.liveUrl && <a href={data.liveUrl} class="btn" target="_blank" rel="noopener">Live Demo</a>}
+    </div>
+
+    <div class="tag-row">
+      {data.stack.map((tech) => <span class="tag">{tech}</span>)}
+    </div>
+  </header>
+
+  {data.videoSrc && (
+    <div class="media-frame">
+      <video autoplay loop muted playsinline poster={data.posterSrc}>
+        <source src={data.videoSrc} type="video/mp4" />
+      </video>
+    </div>
+  )}
+
+  {data.metrics.length > 0 && (
+    <div class="metrics-bar">
+      {data.metrics.map((m) => (
+        <div class="metric-box">
+          <span class="metric-val">{m.value}</span>
+          <span class="metric-lbl">{m.label}</span>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <article class="prose">
+    <Content />
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link { display: inline-block; font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 1.5rem; color: var(--text-muted); }
+  .back-link:hover { color: var(--accent); }
+  .category-label { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
+  .case-header h1 { font-size: clamp(1.9rem, 3.5vw, 2.5rem); margin: 0.4rem 0 0.5rem; line-height: 1.15; }
+  .subtitle { font-size: 1.05rem; color: var(--text-muted); margin: 0 0 1.25rem; max-width: 65ch; }
+  .meta-actions { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 2rem; }
+
+  .media-frame {
+    margin: 2rem 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .media-frame video { display: block; width: 100%; height: auto; }
+
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  .metric-box {
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .metric-val { display: block; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 600; }
+  .metric-lbl { display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+</style>

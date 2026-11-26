@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Software Engineer — C++ Systems, Graphics & Full-Stack Web.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">~/portfolio</a>
+        <nav class="nav-links">
+          <a href="/#projects">Projects</a>
+          <a href="/#stack">Stack</a>
+          <a href="/resume.pdf" target="_blank" rel="noopener">Resume</a>
+          <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+            Theme
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top: 3rem; padding-bottom: 4.5rem;">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container" style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <span>Built with Astro · Zero runtime bloat</span>
+        <div style="display: flex; gap: 1.25rem;">
+          <a href="https://github.com/hababa2" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://linkedin.com/in/zachqpeterson" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="mailto:zachqpeterson@gmail.com">Email</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('theme-toggle');
+      const root = document.documentElement;
+      const syncLabel = () => {
+        if (!btn) return;
+        btn.textContent = root.getAttribute('data-theme') === 'light' ? 'Dark' : 'Light';
+      };
+      syncLabel();
+      btn?.addEventListener('click', () => {
+        const isLight = root.getAttribute('data-theme') === 'light';
+        if (isLight) {
+          root.removeAttribute('data-theme');
+          localStorage.setItem('theme', 'dark');
+        } else {
+          root.setAttribute('data-theme', 'light');
+          localStorage.setItem('theme', 'light');
+        }
+        syncLabel();
+      });
+    </script>
+  </body>
+</html>
