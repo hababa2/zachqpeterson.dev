@@ -15,7 +15,12 @@ const { data } = project;
 const { Content } = await render(project);
 ---
 
-<BaseLayout title={`${data.title} — Case Study`} description={data.summary}>
+<BaseLayout
+  title={`${data.title} — Case Study`}
+  description={data.summary}
+  ogImage={data.ogImage ?? `/og/${project.id}.png` /*'/og-default.png'*/}
+  ogType="article"
+>
   <a href="/#projects" class="back-link">← Back to Projects</a>
 
   <header class="case-header">

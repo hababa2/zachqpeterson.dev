@@ -16,6 +16,7 @@ const projects = defineCollection({
         value: z.string(),
       })
     ).default([]),
+    ogImage: z.string().optional(),
     repoUrl: z.string().url().optional(),
     liveUrl: z.string().url().optional(),
     videoSrc: z.string().optional(),
