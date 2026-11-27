@@ -19,6 +19,9 @@
     "astro": "^7.4.13"
   },
   "devDependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@fontsource/sora": "^5.3.0",
     "@types/node": "^26.6.11",
     "gray-matter": "^4.0.3",
     "satori": "^0.63.2",

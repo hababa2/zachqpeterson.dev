@@ -12,6 +12,10 @@ const categories = ['All', 'Systems & Graphics', 'Full-Stack & Backend', 'Cross-
 <BaseLayout title="Zach Peterson — Software Engineer">
   <section class="hero">
     <p class="eyebrow">Software Engineer · C++ Systems, Graphics & Full-Stack Web</p>
+    <div class="status-pill">
+      <span class="filament-dot" aria-hidden="true"></span>
+      <span>Currently bouncing between so many side projects</span>
+    </div>
     <h1>Zach Peterson</h1>
     <p class="lead">
       I build performance-critical native systems—from Vulkan 1.3 rendering pipelines and real-time
@@ -90,6 +94,15 @@ const categories = ['All', 'Systems & Graphics', 'Full-Stack & Backend', 'Cross-
       </div>
     </div>
   </section>
+
+  <section class="section beyond">
+    <h2>Beyond the Editor</h2>
+    <p>
+      When I'm not chasing frame times in RenderDoc or debugging WebSocket relays, I'm usually
+      sketching characters, worldbuilding subterranean settings, playing cryptic puzzle games,
+      or working on double-bass drum speed on stream.
+    </p>
+  </section>
 </BaseLayout>
 
 <script>
@@ -106,6 +119,20 @@ const categories = ['All', 'Systems & Graphics', 'Full-Stack & Backend', 'Cross-
       });
     });
   });
+
+  const allowSpotlight =
+    window.matchMedia('(pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (allowSpotlight) {
+    cards.forEach((card) => {
+      card.addEventListener('pointermove', (e: PointerEvent) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+  }
 </script>
 
 <style>
@@ -136,6 +163,29 @@ const categories = ['All', 'Systems & Graphics', 'Full-Stack & Backend', 'Cross-
     background: var(--accent-soft);
   }
 
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.32rem 0.78rem;
+    margin-bottom: 1.15rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .filament-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-warm);
+    box-shadow: 0 0 10px var(--accent-warm);
+    flex-shrink: 0;
+  }
+
   .project-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
@@ -143,16 +193,90 @@ const categories = ['All', 'Systems & Graphics', 'Full-Stack & Backend', 'Cross-
   }
 
   .project-card {
+    --mx: 50%;
+    --my: 0%;
+    --card-glow: rgba(201, 160, 220, 0.05);
+    --card-border-glow: rgba(201, 160, 220, 0.65);
+
+    position: relative;
     display: flex;
     flex-direction: column;
-    padding: 1.4rem;
-    background: var(--surface);
+    padding: 1.45rem;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface) 92%, var(--accent) 8%) 0%,
+      var(--surface) 45%
+    );
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     color: var(--text);
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .project-card:hover { border-color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+
+  :global([data-theme='light']) .project-card {
+    --card-glow: rgba(123, 75, 148, 0.09);
+    --card-border-glow: rgba(123, 75, 148, 0.45);
+  }
+
+  .project-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      380px circle at var(--mx) var(--my),
+      var(--card-glow),
+      transparent 65%
+    );
+    transition: opacity 0.22s ease;
+  }
+
+  .project-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      240px circle at var(--mx) var(--my),
+      var(--card-border-glow),
+      transparent 62%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    transition: opacity 0.22s ease;
+  }
+
+  .project-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+    text-decoration: none;
+  }
+
+  .project-card:hover::before,
+  .project-card:hover::after {
+    opacity: 1;
+  }
+
   .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
   .category-label { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); }
   .arrow { color: var(--text-muted); font-family: var(--font-mono); }
@@ -187,4 +311,11 @@ const categories = ['All', 'Systems & Graphics', 'Full-Stack & Backend', 'Cross-
   }
   .stack-group h3 { margin: 0 0 0.5rem; font-size: 0.95rem; font-family: var(--font-mono); color: var(--accent); }
   .stack-group p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+
+  .beyond p {
+    max-width: 66ch;
+    color: var(--text-muted);
+    margin-top: 0.65rem;
+    font-size: 0.98rem;
+  }
 </style>

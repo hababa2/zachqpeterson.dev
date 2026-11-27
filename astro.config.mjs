@@ -8,7 +8,7 @@ export default defineConfig({
   integrations: [mdx()],
   markdown: {
     shikiConfig: {
-      theme: 'github-dark-default',
+      theme: 'rose-pine',
       wrap: true,
     },
   },

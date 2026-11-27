@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -13,28 +12,34 @@ const SITE_DOMAIN = 'zachqpeterson.dev';
 
 const require = createRequire(import.meta.url);
 
-async function loadStaticFont() {
-  const localPath = path.resolve('src/assets/fonts/Inter-Bold.ttf');
-  if (existsSync(localPath)) {
-    return readFile(localPath);
-  }
-  const fontsourcePath = require.resolve(
-    '@fontsource/inter/files/inter-latin-700-normal.woff'
-  );
-  return readFile(fontsourcePath);
+async function loadFonts() {
+  const [soraBold, manropeRegular, jetbrainsMono] = await Promise.all([
+    readFile(require.resolve('@fontsource/sora/files/sora-latin-700-normal.woff')),
+    readFile(require.resolve('@fontsource/manrope/files/manrope-latin-400-normal.woff')),
+    readFile(
+      require.resolve('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff')
+    ),
+  ]);
+
+  return [
+    { name: 'Sora', data: soraBold, weight: 700, style: 'normal' },
+    { name: 'Manrope', data: manropeRegular, weight: 400, style: 'normal' },
+    { name: 'JetBrains Mono', data: jetbrainsMono, weight: 400, style: 'normal' },
+  ];
 }
 
-async function renderCard({ title, subtitle, category, stack = [] }, fontData, outPath) {
+async function renderCard({ title, subtitle, category, stack = [] }, fonts, outPath) {
   const badges = stack.slice(0, 5).map((tech) => ({
     type: 'span',
     props: {
       style: {
         padding: '6px 14px',
-        border: '1px solid #232a35',
+        border: '1px solid #2c253a',
         borderRadius: '6px',
-        backgroundColor: '#12161c',
-        color: '#8b949e',
-        fontSize: '20px',
+        backgroundColor: '#171420',
+        color: '#a298b2',
+        fontFamily: 'JetBrains Mono',
+        fontSize: '19px',
       },
       children: String(tech),
     },
@@ -51,9 +56,9 @@ async function renderCard({ title, subtitle, category, stack = [] }, fontData, o
         height: '100%',
         boxSizing: 'border-box',
         padding: '64px',
-        backgroundColor: '#0b0d10',
-        color: '#e6edf3',
-        fontFamily: 'Inter',
+        backgroundColor: '#0f0d14',
+        color: '#f2edf7',
+        fontFamily: 'Manrope',
       },
       children: [
         {
@@ -72,8 +77,9 @@ async function renderCard({ title, subtitle, category, stack = [] }, fontData, o
                 props: {
                   style: {
                     display: 'flex',
-                    color: '#58a6ff',
-                    fontSize: '24px',
+                    fontFamily: 'JetBrains Mono',
+                    color: '#C9A0DC',
+                    fontSize: '22px',
                   },
                   children: String(category),
                 },
@@ -84,8 +90,9 @@ async function renderCard({ title, subtitle, category, stack = [] }, fontData, o
                   style: {
                     display: 'flex',
                     flexShrink: 0,
-                    color: '#8b949e',
-                    fontSize: '22px',
+                    fontFamily: 'JetBrains Mono',
+                    color: '#C9A0DC',
+                    fontSize: '20px',
                   },
                   children: SITE_DOMAIN,
                 },
@@ -106,9 +113,12 @@ async function renderCard({ title, subtitle, category, stack = [] }, fontData, o
                 type: 'div',
                 props: {
                   style: {
-                    fontSize: '58px',
+                    fontFamily: 'Sora',
+                    fontWeight: 700,
+                    fontSize: '56px',
                     lineHeight: 1.12,
-                    color: '#e6edf3',
+                    letterSpacing: '-0.025em',
+                    color: '#f2edf7',
                   },
                   children: String(title),
                 },
@@ -117,9 +127,11 @@ async function renderCard({ title, subtitle, category, stack = [] }, fontData, o
                 type: 'div',
                 props: {
                   style: {
-                    fontSize: '28px',
-                    lineHeight: 1.4,
-                    color: '#8b949e',
+                    fontFamily: 'Manrope',
+                    fontWeight: 400,
+                    fontSize: '27px',
+                    lineHeight: 1.45,
+                    color: '#a298b2',
                   },
                   children: String(subtitle),
                 },
@@ -145,14 +157,14 @@ async function renderCard({ title, subtitle, category, stack = [] }, fontData, o
   const svg = await satori(card, {
     width: 1200,
     height: 630,
-    fonts: [{ name: 'Inter', data: fontData, weight: 700, style: 'normal' }],
+    fonts,
   });
 
   await sharp(Buffer.from(svg)).png().toFile(outPath);
 }
 
 async function main() {
-  const fontData = await loadStaticFont();
+  const fonts = await loadFonts();
   await mkdir(OUT_DIR, { recursive: true });
 
   await renderCard(
@@ -162,7 +174,7 @@ async function main() {
       category: 'Portfolio',
       stack: ['C++20', 'Vulkan 1.3', 'Java / Spring', 'Django', 'Flutter'],
     },
-    fontData,
+    fonts,
     DEFAULT_OUT
   );
   console.log('Generated public/og-default.png');
@@ -182,7 +194,7 @@ async function main() {
         category: data.category ?? 'Project',
         stack: Array.isArray(data.stack) ? data.stack : [],
       },
-      fontData,
+      fonts,
       outPath
     );
     console.log(`Generated public/og/${slug}.png`);
