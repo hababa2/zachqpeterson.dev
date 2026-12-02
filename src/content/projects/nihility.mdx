@@ -13,7 +13,7 @@ metrics:
   - label: "Text Rendering"
     value: "MTSDF"
 # videoSrc: "/media/vulkan-gi-demo.mp4"
-# repoUrl: "https://github.com/hababa2/nihility"
+repoUrl: "https://github.com/hababa2/nihility"
 ---
 
 ## Problem & Constraints
@@ -26,12 +26,14 @@ Standard 2D engines rely on either flat sprites or brittle shadow-map hacks that
 - **Task Parallelism (`enkiTS` + `custom entity handler`):** Decouples simulation, physics, and command-buffer recording across worker threads with custom arena/pool allocators to eliminate per-frame heap fragmentation.
 - **Custom Audio Engine (`miniaudio` + `stb_vorbis`):** Implements real-time spatialization, reverb, echo, and EQ directly in the audio callback without pulling in heavyweight commercial middleware.
 
+{/*
 ## Debugging & Performance Win
 
-*Add a concrete RenderDoc capture breakdown, GPU pass timing table, or synchronization/barrier bug you solved here.*
+TODO: Get RenderDoc capture
 
 | Render Pass | Before Optimization | After Optimization |
 | :--- | :--- | :--- |
 | JFA Distance Field | — ms | — ms |
 | Radiance Cascade Merge | — ms | — ms |
 | Total Frame Time | — ms | — ms |
+*/}
